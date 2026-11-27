@@ -226,6 +226,20 @@ def admin_required(view):
 
     return wrapped_view
 
+@app.cli.command("reset-admin-password")
+def reset_admin_password():
+    database = get_db()
+    password = click.prompt("New admin password", hide_input=True, confirmation_prompt=True)
+
+    if len(password) < 12 or len(password) > 128:
+        raise click.ClickException("Password must contain 12 to 128 characters.")
+
+    database.execute(
+        "UPDATE admin_users SET password_hash = ? WHERE username = ?",
+        (generate_password_hash(password), "Sid2492"),
+    )
+    database.commit()
+    click.echo("Admin password updated successfully.")
 
 @app.cli.command("create-admin")
 def create_admin():
